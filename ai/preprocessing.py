@@ -1,6 +1,8 @@
 import re
 import string
 import unicodedata
+from pathlib import Path
+import glob
 
 
 def clean_text(text : str) -> str:
@@ -13,3 +15,16 @@ def clean_text(text : str) -> str:
     text = re.sub(r'\s+',' ',text).strip()
 
     return text
+
+def load_dataset(root="data"):
+    x,y = [],[]
+    root = Path(root)
+    for lang_dir in root.iterdir():
+        if not lang_dir.is_dir():
+            continue
+        lang = lang_dir.name
+        for fp in glob.glob(str(lang_dir/"*.txt")):
+            text = Path(fp).read_text(encoding = "utf-8", errors = "ignore")
+            x.append(text)
+            y.append(lang)
+        return x,y
